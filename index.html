@@ -1,0 +1,39 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>For Mason</title>
+</head>
+<body style="text-align: center; max-width: 720px; margin: 40px auto; padding: 0 16px">
+
+<pre style="white-space: pre-wrap">Tefze ziry zxk vlr klq efq? Efkq: iltbozxpb.</pre>
+
+<form id="answer" autocomplete="off">
+<input id="guess" spellcheck="false"> <button>Check</button> <span id="verdict"></span>
+</form>
+
+<div id="photo" style="opacity: 0; transition: opacity 2s; visibility: hidden">
+<p><img id="img" alt="photo" style="max-height: 60vh; max-width: 100%"></p>
+<p>There's more to this picture than you can see. <a id="download" download="photo.png">Download the full size photo.</a></p>
+</div>
+
+<script>
+const CHECK = "8f86bfdd651f87301346adfb5aed15cb1c596670b7fdbfc0dba60e0b43947ff3";
+const normalize = s => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+const sha256 = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))]
+  .map(b => b.toString(16).padStart(2, "0")).join("");
+document.getElementById("answer").onsubmit = async e => {
+  e.preventDefault();
+  const key = normalize(document.getElementById("guess").value);
+  const ok = key && await sha256("check:" + key) === CHECK;
+  document.getElementById("verdict").textContent = ok ? "yes" : "no";
+  if (!ok) return;
+  const src = (await sha256("photo:" + key)).slice(0, 20) + ".png";
+  const img = document.getElementById("img"), box = document.getElementById("photo");
+  img.onload = () => { box.style.visibility = "visible"; box.style.opacity = 1; };
+  img.src = src;
+  document.getElementById("download").href = src;
+};
+</script>
+</body>
+</html>
